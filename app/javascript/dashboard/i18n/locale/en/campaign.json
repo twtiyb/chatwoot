@@ -54,6 +54,10 @@
             "PLACEHOLDER": "Please enter the time",
             "ERROR": "Time on page is required"
           },
+          "MANUAL": {
+            "LABEL": "Trigger from a website button (SDK)",
+            "DESCRIPTION": "Open the saved campaign to copy its SDK call. It sends the message once per conversation, including for new visitors."
+          },
           "OTHER_PREFERENCES": {
             "TITLE": "Other preferences",
             "ENABLED": "Enable campaign",

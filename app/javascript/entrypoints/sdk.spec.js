@@ -5,6 +5,7 @@ import './sdk';
 vi.mock('../sdk/IFrameHelper', () => ({
   IFrameHelper: {
     createFrame: vi.fn(),
+    events: { toggleBubble: vi.fn() },
     sendMessage: vi.fn(),
   },
 }));
@@ -26,6 +27,25 @@ describe('$chatwoot.setUser', () => {
     delete window.$chatwoot;
     delete window.chatwootSettings;
     vi.restoreAllMocks();
+  });
+
+  it('triggers a manual campaign in the existing widget', () => {
+    window.$chatwoot.hasLoaded = true;
+    window.$chatwoot.triggerCampaign(42);
+
+    expect(IFrameHelper.events.toggleBubble).toHaveBeenCalledWith('open');
+    expect(IFrameHelper.sendMessage).toHaveBeenCalledWith('trigger-campaign', {
+      campaignId: 42,
+    });
+    expect(IFrameHelper.createFrame).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores invalid manual campaign IDs', () => {
+    window.$chatwoot.hasLoaded = true;
+    IFrameHelper.sendMessage.mockClear();
+    window.$chatwoot.triggerCampaign('42');
+    window.$chatwoot.triggerCampaign(0);
+    expect(IFrameHelper.sendMessage).not.toHaveBeenCalled();
   });
 
   it('updates the SDK identity synchronously', () => {

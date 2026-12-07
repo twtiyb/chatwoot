@@ -54,6 +54,10 @@
             "PLACEHOLDER": "请输入时间",
             "ERROR": "页面停留时间是必填项"
           },
+          "MANUAL": {
+            "LABEL": "通过网站按钮触发（SDK）",
+            "DESCRIPTION": "保存后打开活动即可复制 SDK 调用方式。每个会话发送一次，首次咨询也可主动创建会话。"
+          },
           "OTHER_PREFERENCES": {
             "TITLE": "其他设置",
             "ENABLED": "启用活动",

@@ -54,6 +54,10 @@
             "PLACEHOLDER": "Silakan masukkan waktu",
             "ERROR": "Waktu pada halaman wajib diisi"
           },
+          "MANUAL": {
+            "LABEL": "Picu dari tombol situs web (SDK)",
+            "DESCRIPTION": "Buka kampanye yang disimpan untuk menyalin panggilan SDK. Pesan dikirim sekali per percakapan, termasuk untuk pengunjung baru."
+          },
           "OTHER_PREFERENCES": {
             "TITLE": "Other preferences",
             "ENABLED": "Aktifkan kampanye",

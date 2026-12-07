@@ -54,6 +54,10 @@
             "PLACEHOLDER": "請輸入時間",
             "ERROR": "頁面停留時間為必填"
           },
+          "MANUAL": {
+            "LABEL": "透過網站按鈕觸發（SDK）",
+            "DESCRIPTION": "儲存後開啟活動即可複製 SDK 呼叫方式。每個對話傳送一次，首次諮詢也可主動建立對話。"
+          },
           "OTHER_PREFERENCES": {
             "TITLE": "其他設定",
             "ENABLED": "啟用活動",

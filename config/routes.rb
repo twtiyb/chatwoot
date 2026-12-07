@@ -575,7 +575,9 @@ Rails.application.routes.draw do
       namespace :widget do
         resource :direct_uploads, only: [:create]
         resource :config, only: [:create]
-        resources :campaigns, only: [:index]
+        resources :campaigns, only: [:index], constraints: { id: /\d+/ } do
+          post :trigger, on: :member
+        end
         resources :events, only: [:create]
         resources :messages, only: [:index, :create, :update]
         resources :conversations, only: [:index, :create] do

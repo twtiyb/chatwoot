@@ -253,7 +253,8 @@ class Rack::Attack
       throttle('api/v1/widget/conversations',
                limit: ENV.fetch('RATE_LIMIT_WIDGET_CONVERSATIONS', '30').to_i,
                period: 1.minute) do |req|
-        next unless req.path_without_extensions == '/api/v1/widget/conversations' && req.post?
+        next unless req.post? && (req.path_without_extensions == '/api/v1/widget/conversations' ||
+                                  req.path_without_extensions.match?(%r{\A/api/v1/widget/campaigns/\d+/trigger\z}))
 
         # ActionDispatch precedence (query wins) matches the controller, so a body token can't fork the bucket.
         token = ActionDispatch::Request.new(req.env).params['website_token'].presence

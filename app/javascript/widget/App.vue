@@ -20,6 +20,7 @@ import {
 import { useDarkMode } from 'widget/composables/useDarkMode';
 import { useRouter } from 'vue-router';
 import { useAvailability } from 'widget/composables/useAvailability';
+import { triggerManualCampaign } from 'widget/api/campaign';
 import { SDK_SET_BUBBLE_VISIBILITY } from '../shared/constants/sharedFrameEvents';
 import { emitter } from 'shared/helpers/mitt';
 
@@ -40,6 +41,8 @@ export default {
     return {
       isMobile: false,
       campaignsSnoozedTill: undefined,
+      isTriggeringManualCampaign: false,
+      userSyncPromise: null,
     };
   },
   computed: {
@@ -267,6 +270,47 @@ export default {
       }
       this.$store.dispatch('events/create', { name: eventName });
     },
+    async handleManualCampaign(campaignId, websiteToken) {
+      if (
+        this.isTriggeringManualCampaign ||
+        !Number.isSafeInteger(campaignId) ||
+        campaignId <= 0
+      )
+        return;
+
+      this.isTriggeringManualCampaign = true;
+      this.$store.commit('conversation/setConversationUIFlag', {
+        isCreating: true,
+      });
+      try {
+        const userSyncPromise = this.userSyncPromise;
+        await userSyncPromise;
+        if (userSyncPromise !== this.userSyncPromise) return;
+
+        const { data: message } = await triggerManualCampaign({
+          campaignId,
+          websiteToken,
+        });
+        if (userSyncPromise !== this.userSyncPromise) return;
+        await this.$store.dispatch('conversationAttributes/getAttributes');
+        await this.fetchOldConversations();
+        if (userSyncPromise !== this.userSyncPromise) return;
+        this.$store.commit('conversation/pushMessageToConversation', message);
+        if (this.isWidgetOpen) {
+          await this.router.replace({ name: 'messages' });
+        }
+      } catch (error) {
+        IFrameHelper.sendMessage({
+          event: 'error',
+          errorType: 'CAMPAIGN_TRIGGER_ERROR',
+        });
+      } finally {
+        this.$store.commit('conversation/setConversationUIFlag', {
+          isCreating: false,
+        });
+        this.isTriggeringManualCampaign = false;
+      }
+    },
     registerListeners() {
       const { websiteToken } = window.chatwootWebChannel;
       window.addEventListener('message', e => {
@@ -301,8 +345,16 @@ export default {
           this.$store.dispatch('conversationLabels/create', message.label);
         } else if (message.event === 'remove-label') {
           this.$store.dispatch('conversationLabels/destroy', message.label);
+        } else if (
+          message.event === 'trigger-campaign' &&
+          e.source === window.parent
+        ) {
+          this.handleManualCampaign(message.campaignId, websiteToken);
         } else if (message.event === 'set-user') {
-          this.$store.dispatch('contacts/setUser', message);
+          this.userSyncPromise = this.$store.dispatch(
+            'contacts/setUser',
+            message
+          );
         } else if (message.event === 'set-custom-attributes') {
           this.$store.dispatch(
             'contacts/setCustomAttributes',

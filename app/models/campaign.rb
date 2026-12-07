@@ -58,6 +58,10 @@ class Campaign < ApplicationRecord
   after_commit :set_display_id, unless: :display_id?
   after_destroy_commit :invalidate_filtered_unread_count_filters
 
+  def manual_trigger?
+    ongoing? && trigger_rules&.dig('manual') == true
+  end
+
   def trigger!
     return unless one_off?
     return unless feature_enabled?

@@ -24,4 +24,13 @@ const triggerCampaign = async ({
     }
   );
 };
-export { getCampaigns, triggerCampaign };
+const triggerManualCampaign = ({ campaignId, websiteToken }) =>
+  API.post(
+    `/api/v1/widget/campaigns/${campaignId}/trigger`,
+    {},
+    {
+      params: { website_token: websiteToken },
+    }
+  );
+
+export { getCampaigns, triggerCampaign, triggerManualCampaign };

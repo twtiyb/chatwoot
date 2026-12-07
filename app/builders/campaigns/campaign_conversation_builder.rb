@@ -4,6 +4,7 @@ class Campaigns::CampaignConversationBuilder
   def perform
     @contact_inbox = ContactInbox.find(@contact_inbox_id)
     @campaign = @contact_inbox.inbox.campaigns.find_by!(display_id: campaign_display_id)
+    return if @campaign.manual_trigger?
 
     ActiveRecord::Base.transaction do
       @contact_inbox.lock!

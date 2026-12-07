@@ -49,6 +49,7 @@ const initialState = {
   triggerOnlyDuringBusinessHours: false,
   endPoint: '',
   timeOnPage: 10,
+  manual: false,
 };
 
 const state = reactive({ ...initialState });
@@ -67,14 +68,14 @@ const urlValidators = {
     value ? value.startsWith('https://') || value.startsWith('http://') : false,
 };
 
-const validationRules = {
+const validationRules = computed(() => ({
   title: { required, minLength: minLength(1) },
   message: { required, minLength: minLength(1) },
   inboxId: { required },
   senderId: { required },
-  endPoint: { required, ...urlValidators },
-  timeOnPage: { required },
-};
+  endPoint: state.manual ? {} : { required, ...urlValidators },
+  timeOnPage: state.manual ? {} : { required },
+}));
 
 const v$ = useVuelidate(validationRules, state);
 
@@ -98,7 +99,7 @@ const sendersAndBotList = computed(() => [
 
 const getErrorMessage = (field, errorKey) => {
   const baseKey = 'CAMPAIGN.LIVE_CHAT.CREATE.FORM';
-  return v$.value[field].$error ? t(`${baseKey}.${errorKey}.ERROR`) : '';
+  return v$.value[field]?.$error ? t(`${baseKey}.${errorKey}.ERROR`) : '';
 };
 
 const formErrors = computed(() => ({
@@ -139,10 +140,9 @@ const prepareCampaignDetails = () => ({
   sender_id: state.senderId || null,
   enabled: state.enabled,
   trigger_only_during_business_hours: state.triggerOnlyDuringBusinessHours,
-  trigger_rules: {
-    url: state.endPoint,
-    time_on_page: state.timeOnPage,
-  },
+  trigger_rules: state.manual
+    ? { manual: true }
+    : { url: state.endPoint, time_on_page: state.timeOnPage },
 });
 
 const handleSubmit = async () => {
@@ -166,7 +166,11 @@ const updateStateFromCampaign = campaign => {
     sender,
     enabled,
     trigger_only_during_business_hours: triggerOnlyDuringBusinessHours,
-    trigger_rules: { url: endPoint, time_on_page: timeOnPage },
+    trigger_rules: {
+      url: endPoint = '',
+      time_on_page: timeOnPage = 10,
+      manual = false,
+    },
   } = campaign;
 
   Object.assign(state, {
@@ -178,6 +182,7 @@ const updateStateFromCampaign = campaign => {
     triggerOnlyDuringBusinessHours,
     endPoint,
     timeOnPage,
+    manual,
   });
 };
 
@@ -253,7 +258,20 @@ defineExpose({ prepareCampaignDetails, isSubmitDisabled });
       />
     </div>
 
+    <label class="flex items-center gap-2">
+      <input v-model="state.manual" type="checkbox" />
+      <span class="text-sm font-medium text-n-slate-12">
+        {{ t('CAMPAIGN.LIVE_CHAT.CREATE.FORM.MANUAL.LABEL') }}
+      </span>
+    </label>
+    <p v-if="state.manual" class="text-sm text-n-slate-11">
+      {{ t('CAMPAIGN.LIVE_CHAT.CREATE.FORM.MANUAL.DESCRIPTION') }}
+      <code v-if="selectedCampaign.id">{{
+        `window.$chatwoot.triggerCampaign(${selectedCampaign.id})`
+      }}</code>
+    </p>
     <Input
+      v-if="!state.manual"
       v-model="state.endPoint"
       type="url"
       :label="t('CAMPAIGN.LIVE_CHAT.CREATE.FORM.END_POINT.LABEL')"
@@ -263,6 +281,7 @@ defineExpose({ prepareCampaignDetails, isSubmitDisabled });
     />
 
     <Input
+      v-if="!state.manual"
       v-model="state.timeOnPage"
       type="number"
       :label="t('CAMPAIGN.LIVE_CHAT.CREATE.FORM.TIME_ON_PAGE.LABEL')"

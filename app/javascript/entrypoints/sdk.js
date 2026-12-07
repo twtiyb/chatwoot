@@ -84,6 +84,18 @@ const runSDK = ({ baseUrl, websiteToken }) => {
       IFrameHelper.events.toggleBubble(state);
     },
 
+    triggerCampaign(campaignId) {
+      if (
+        !window.$chatwoot.hasLoaded ||
+        !Number.isSafeInteger(campaignId) ||
+        campaignId <= 0
+      ) {
+        return;
+      }
+      IFrameHelper.events.toggleBubble('open');
+      IFrameHelper.sendMessage('trigger-campaign', { campaignId });
+    },
+
     toggleBubbleVisibility(visibility) {
       let widgetElm = document.querySelector('.woot--bubble-holder');
       let widgetHolder = document.querySelector('.woot-widget-holder');
