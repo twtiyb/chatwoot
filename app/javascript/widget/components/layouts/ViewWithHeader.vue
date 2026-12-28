@@ -39,8 +39,25 @@ export default {
       return !this.isOnHomeView;
     },
     hasIntroText() {
+      return this.introHeading || this.introBody;
+    },
+    introHeading() {
       return (
-        this.channelConfig.welcomeTitle || this.channelConfig.welcomeTagline
+        this.appConfig.localizedText?.title ||
+        this.appConfig.welcomeTitle ||
+        this.channelConfig.welcomeTitle
+      );
+    },
+    introBody() {
+      return (
+        this.appConfig.localizedText?.description ||
+        this.appConfig.welcomeDescription ||
+        this.channelConfig.welcomeTagline
+      );
+    },
+    conversationTitle() {
+      return (
+        this.appConfig.localizedText?.title || this.channelConfig.websiteName
       );
     },
     showBackButton() {
@@ -119,16 +136,14 @@ export default {
       >
         <ChatHeaderExpanded
           v-if="!isHeaderCollapsed"
-          :intro-heading="appConfig.welcomeTitle || channelConfig.welcomeTitle"
-          :intro-body="
-            appConfig.welcomeDescription || channelConfig.welcomeTagline
-          "
+          :intro-heading="introHeading"
+          :intro-body="introBody"
           :avatar-url="channelConfig.avatarUrl"
           :show-popout-button="appConfig.showPopoutButton"
         />
         <ChatHeader
           v-if="isHeaderCollapsed"
-          :title="channelConfig.websiteName"
+          :title="conversationTitle"
           :avatar-url="channelConfig.avatarUrl"
           :show-popout-button="appConfig.showPopoutButton"
           :available-agents="availableAgents"

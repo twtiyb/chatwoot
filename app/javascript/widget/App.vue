@@ -377,6 +377,12 @@ export default {
           );
         } else if (message.event === 'set-locale') {
           this.setLocale(message.locale);
+          if (e.source === window.parent) {
+            this.$store.dispatch(
+              'appConfig/setLocalizedText',
+              message.localizedText
+            );
+          }
           this.setBubbleLabel();
         } else if (message.event === 'set-color-scheme') {
           this.setColorScheme(message.darkMode);

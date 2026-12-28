@@ -165,6 +165,7 @@ export const IFrameHelper = {
         darkMode: window.$chatwoot.darkMode,
         showUnreadMessagesDialog: window.$chatwoot.showUnreadMessagesDialog,
         campaignsSnoozedTill,
+        localizedText: window.$chatwoot.localizedText,
         welcomeTitle: window.$chatwoot.welcomeTitle,
         welcomeDescription: window.$chatwoot.welcomeDescription,
         availableMessage: window.$chatwoot.availableMessage,

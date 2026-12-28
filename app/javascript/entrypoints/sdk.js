@@ -72,6 +72,7 @@ const runSDK = ({ baseUrl, websiteToken }) => {
     widgetStyle: getWidgetStyle(chatwootSettings.widgetStyle) || 'standard',
     resetTriggered: false,
     darkMode: getDarkMode(chatwootSettings.darkMode),
+    localizedText: null,
     welcomeTitle: chatwootSettings.welcomeTitle || '',
     welcomeDescription: chatwootSettings.welcomeDescription || '',
     availableMessage: chatwootSettings.availableMessage || '',
@@ -194,8 +195,16 @@ const runSDK = ({ baseUrl, websiteToken }) => {
       IFrameHelper.sendMessage('remove-label', { label });
     },
 
-    setLocale(localeToBeUsed = 'en') {
-      IFrameHelper.sendMessage('set-locale', { locale: localeToBeUsed });
+    setLocale(localeToBeUsed = 'en', localizedText = null) {
+      // 保留最新文案，组件尚未就绪或重新加载时由初始化消息同步。
+      window.$chatwoot.locale = localeToBeUsed;
+      window.$chatwoot.localizedText = localizedText;
+      if (window.$chatwoot.hasLoaded) {
+        IFrameHelper.sendMessage('set-locale', {
+          locale: localeToBeUsed,
+          localizedText,
+        });
+      }
     },
 
     setColorScheme(darkMode = 'light') {

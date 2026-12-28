@@ -1,6 +1,17 @@
 import { mutations } from '../../appConfig';
 
 describe('#mutations', () => {
+  it('replaces localized text without changing the configured welcome title', () => {
+    const state = {
+      localizedText: { title: 'QuantaX customer service' },
+      welcomeTitle: 'Welcome',
+    };
+    const newText = { title: 'Layanan Pelanggan QuantaX' };
+    mutations.SET_LOCALIZED_TEXT(state, newText);
+    expect(state.localizedText).toEqual(newText);
+    expect(state.welcomeTitle).toBe('Welcome');
+  });
+
   describe('#SET_REFERRER_HOST', () => {
     it('sets referrer host properly', () => {
       const state = { referrerHost: '' };

@@ -21,6 +21,10 @@ const props = defineProps({
     type: Boolean,
     required: true,
   },
+  awayReply: {
+    type: String,
+    default: '',
+  },
   replyTime: {
     type: String,
     default: 'in_a_few_minutes',
@@ -40,6 +44,9 @@ const HOUR_THRESHOLD_FOR_EXACT_TIME = 3;
 const MINUTES_IN_HOUR = 60;
 
 const { t } = useI18n();
+const awayReplyMessage = computed(
+  () => props.awayReply || t('TEAM_AVAILABILITY.BACK_AS_SOON_AS_POSSIBLE')
+);
 
 const dayNames = computed(() => [
   t('DAY_NAMES.SUNDAY'),
@@ -118,17 +125,13 @@ const formattedOpeningTime = computed(() => {
 
     <!-- 2. Else, if working hours are disabled, show based on online status -->
     <template v-else-if="!workingHoursEnabled">
-      {{
-        isOnline
-          ? replyTimeMessage
-          : t('TEAM_AVAILABILITY.BACK_AS_SOON_AS_POSSIBLE')
-      }}
+      {{ isOnline ? replyTimeMessage : awayReplyMessage }}
     </template>
 
     <!-- 3. Else (not in working hours, but working hours ARE enabled) -->
     <!-- Check if all configured slots are 'closedAllDay' -->
     <template v-else-if="allDayClosed">
-      {{ t('TEAM_AVAILABILITY.BACK_AS_SOON_AS_POSSIBLE') }}
+      {{ awayReplyMessage }}
     </template>
 
     <!-- 4. Else (not in WH, WH enabled, not allDayClosed), calculate next slot -->

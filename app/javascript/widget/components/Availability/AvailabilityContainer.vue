@@ -29,6 +29,7 @@ const { t } = useI18n();
 
 const availableMessage = useMapGetter('appConfig/getAvailableMessage');
 const unavailableMessage = useMapGetter('appConfig/getUnavailableMessage');
+const localizedText = useMapGetter('appConfig/getLocalizedText');
 
 // Pass toRef(props, 'agents') instead of props.agents to maintain reactivity
 // when the parent component's agents prop updates (e.g., after API response)
@@ -71,6 +72,7 @@ const headerText = computed(() =>
       </div>
 
       <AvailabilityText
+        :away-reply="localizedText?.awayReply"
         :time="currentTime"
         :utc-offset="utcOffset"
         :working-hours="workingHours"

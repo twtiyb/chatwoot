@@ -3,6 +3,7 @@ import {
   SET_COLOR_SCHEME,
   SET_REFERRER_HOST,
   SET_WIDGET_APP_CONFIG,
+  SET_LOCALIZED_TEXT,
   SET_WIDGET_COLOR,
   TOGGLE_WIDGET_OPEN,
   SET_ROUTE_UPDATE_STATE,
@@ -21,6 +22,7 @@ const state = {
   widgetStyle: 'standard',
   darkMode: 'light',
   isUpdatingRoute: false,
+  localizedText: null,
   welcomeTitle: '',
   welcomeDescription: '',
   availableMessage: '',
@@ -41,6 +43,7 @@ export const getters = {
   darkMode: $state => $state.darkMode,
   getShowUnreadMessagesDialog: $state => $state.showUnreadMessagesDialog,
   getIsUpdatingRoute: _state => _state.isUpdatingRoute,
+  getLocalizedText: $state => $state.localizedText,
   getWelcomeHeading: $state => $state.welcomeTitle,
   getWelcomeTagline: $state => $state.welcomeDescription,
   getAvailableMessage: $state => $state.availableMessage,
@@ -60,6 +63,7 @@ export const actions = {
       showUnreadMessagesDialog,
       widgetStyle = 'rounded',
       darkMode = 'light',
+      localizedText = null,
       welcomeTitle = '',
       welcomeDescription = '',
       availableMessage = '',
@@ -76,6 +80,7 @@ export const actions = {
       showUnreadMessagesDialog: !!showUnreadMessagesDialog,
       widgetStyle,
       darkMode,
+      localizedText,
       welcomeTitle,
       welcomeDescription,
       availableMessage,
@@ -84,6 +89,9 @@ export const actions = {
       enableEmojiPicker,
       enableEndConversation,
     });
+  },
+  setLocalizedText({ commit }, localizedText) {
+    commit(SET_LOCALIZED_TEXT, localizedText);
   },
   toggleWidgetOpen({ commit }, isWidgetOpen) {
     commit(TOGGLE_WIDGET_OPEN, isWidgetOpen);
@@ -118,6 +126,7 @@ export const mutations = {
     $state.darkMode = data.darkMode;
     $state.locale = data.locale || $state.locale;
     $state.showUnreadMessagesDialog = data.showUnreadMessagesDialog;
+    $state.localizedText = data.localizedText;
     $state.welcomeTitle = data.welcomeTitle;
     $state.welcomeDescription = data.welcomeDescription;
     $state.availableMessage = data.availableMessage;
@@ -125,6 +134,9 @@ export const mutations = {
     $state.enableFileUpload = data.enableFileUpload;
     $state.enableEmojiPicker = data.enableEmojiPicker;
     $state.enableEndConversation = data.enableEndConversation;
+  },
+  [SET_LOCALIZED_TEXT]($state, localizedText) {
+    $state.localizedText = localizedText;
   },
   [TOGGLE_WIDGET_OPEN]($state, isWidgetOpen) {
     $state.isWidgetOpen = isWidgetOpen;

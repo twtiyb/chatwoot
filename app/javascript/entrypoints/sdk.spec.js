@@ -48,6 +48,29 @@ describe('$chatwoot.setUser', () => {
     expect(IFrameHelper.sendMessage).not.toHaveBeenCalled();
   });
 
+  it('keeps localized widget text for reloads and updates an open widget', () => {
+    const text = {
+      title: 'Layanan Pelanggan QuantaX',
+      description: 'Ada yang bisa kami bantu?',
+      awayReply: 'Kami akan segera membalas pesan Anda.',
+    };
+    IFrameHelper.sendMessage.mockClear();
+
+    window.$chatwoot.setLocale('id', text);
+    expect(window.$chatwoot.locale).toBe('id');
+    expect(window.$chatwoot.localizedText).toEqual(text);
+    expect(IFrameHelper.sendMessage).not.toHaveBeenCalled();
+
+    window.$chatwoot.hasLoaded = true;
+    window.$chatwoot.setLocale('en');
+    expect(window.$chatwoot.locale).toBe('en');
+    expect(IFrameHelper.sendMessage).toHaveBeenLastCalledWith('set-locale', {
+      locale: 'en',
+      localizedText: null,
+    });
+    expect(IFrameHelper.createFrame).toHaveBeenCalledTimes(1);
+  });
+
   it('updates the SDK identity synchronously', () => {
     const user = { name: 'Pranav' };
 
